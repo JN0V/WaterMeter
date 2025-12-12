@@ -18,7 +18,7 @@ All notable changes to the WaterMeter project will be documented in this file.
   - `water_diag`, `water_diag_reset`, `water_trace [N]`.
 
 ### Changed
-- PlatformIO: DomoticsCore dependency now targets `https://github.com/JN0V/DomoticsCore.git#v1.3.2`.
+- PlatformIO: DomoticsCore dependency now targets `jn0v/DomoticsCore@^1.3.3`.
 - Version bumped to 1.0.4.
 
 ## [0.9.2] - 2025-11-23
