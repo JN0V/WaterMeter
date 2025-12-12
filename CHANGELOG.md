@@ -2,9 +2,28 @@
 
 All notable changes to the WaterMeter project will be documented in this file.
 
+## [1.0.4] - 2025-12-12
+
+### Fixed
+- Pulse counting robustness improvements:
+  - Candidate pulses are now confirmed by requiring the input to remain LOW for `pulseConfirmLowMs` (glitch filter).
+  - Updated default stability threshold (`pulseHighStableMs`) to improve behavior on slow / noisy signals.
+
+### Added
+- Pulse rejection diagnostics:
+  - Counters for rejected pulses (debounce / stability / boot / confirm).
+  - Histogram buckets for timing analysis.
+  - Ring buffer pulse trace (timestamp + stable-high duration).
+- New console commands:
+  - `water_diag`, `water_diag_reset`, `water_trace [N]`.
+
+### Changed
+- PlatformIO: DomoticsCore dependency now targets `https://github.com/JN0V/DomoticsCore.git#v1.3.2`.
+- Version bumped to 1.0.4.
+
 ## [0.9.2] - 2025-11-23
 
-### Fixed - Critical Pulse Counting Logic 🧲
+### Fixed - Critical Pulse Counting Logic
 - **High-State Stability Check**: Implemented a new validation logic to eliminate false "double counts" caused by sensor exit bounces during slow water flow.
   - **Problem**: Standard debounce failed when magnet exited slowly, causing late bounces (>500ms) to be registered as new pulses.
   - **Solution**: Added `pulseHighStableMs` (150ms) requirement. A pulse is now ONLY validated if the signal was stably HIGH for >150ms prior to the FALLING edge.
@@ -460,7 +479,7 @@ config.storageNamespace = "watermeter";  // Custom namespace
 
 #### ✅ All v1.1.x Features Now Working
 - ✅ Optional dependencies functional
-- ✅ Lifecycle callbacks functional  
+- ✅ Lifecycle callbacks functional
 - ✅ AP mode working (SSID: WaterMeter-ESP32-XXXX, open network)
 - ✅ Storage accessible via type-only lookup workaround
 

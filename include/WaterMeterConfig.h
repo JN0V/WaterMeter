@@ -4,7 +4,7 @@
 #include <Arduino.h>
 
 // Water Meter Version
-#define WATER_METER_VERSION "1.0.0"
+#define WATER_METER_VERSION "1.0.4"
 
 /**
  * @brief WaterMeter configuration structure
@@ -20,7 +20,8 @@ struct WaterMeterConfig {
     // Water Meter Settings
     float litersPerPulse = 1.0;        // Volume per pulse in liters
     uint32_t pulseDebounceMs = 500;    // Debounce time in milliseconds (for magnetic sensor)
-    uint32_t pulseHighStableMs = 150;  // Minimum stable HIGH time required before accepting next pulse
+    uint32_t pulseHighStableMs = 250;  // Signal must be HIGH for this duration before valid FALLING edge pulse
+    uint32_t pulseConfirmLowMs = 50;   // Candidate pulse must stay LOW for this duration to be confirmed (glitch filter)
     uint32_t bootInitDelayMs = 3000;   // Boot initialization delay (no pulse counting for 3 seconds)
     
     // Timing Configuration

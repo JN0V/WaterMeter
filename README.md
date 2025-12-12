@@ -1,4 +1,4 @@
-# WaterMeter v1.0.0
+# WaterMeter v1.0.4
 
 ESP32-based water meter pulse counter with Home Assistant integration, powered by [DomoticsCore](https://github.com/JN0V/DomoticsCore).
 
@@ -13,6 +13,31 @@ This project turns any pulse-output water meter into a smart IoT device. It coun
 - **Home Assistant:** Zero-config auto-discovery (MQTT). Supports Energy Dashboard natively (state_class: total_increasing).
 - **Web Interface:** Configure network, MQTT, and view real-time stats via browser.
 - **Automated Resets:** Daily (midnight) and Yearly (Jan 1st) counters reset automatically via NTP.
+
+## Built with DomoticsCore
+
+WaterMeter is built on top of **[DomoticsCore](https://github.com/JN0V/DomoticsCore)**.
+
+### Install DomoticsCore (PlatformIO)
+
+In your `platformio.ini`:
+
+```ini
+lib_deps =
+    https://github.com/JN0V/DomoticsCore.git#v1.3.2
+
+build_unflags =
+    -std=gnu++11
+build_flags =
+    -std=gnu++14
+```
+
+For local development (using a sibling checkout), you can also use:
+
+```ini
+lib_deps =
+    file://../DomoticsCore
+```
 
 ## Compatible Hardware
 
@@ -68,7 +93,7 @@ To prevent interference and protect the ESP32, we use a MOSFET buffer:
 ## Requirements
 
 - **PlatformIO** (VSCode extension recommended)
-- **DomoticsCore v1.2.2+** (Automatically installed by PlatformIO)
+- **DomoticsCore v1.3.2+** (Automatically installed by PlatformIO)
 - **MQTT Broker** (Mosquitto, EMQX, etc.)
 
 ## License
