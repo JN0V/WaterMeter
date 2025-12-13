@@ -38,6 +38,10 @@
 #include "WaterMeterConfig.h"
 
 using namespace DomoticsCore;
+
+#ifndef WATER_METER_PULSE_TRACE_SIZE
+#define WATER_METER_PULSE_TRACE_SIZE 256
+#endif
 using namespace DomoticsCore::Components;
 
 #define LOG_WATER "WATER"
@@ -90,9 +94,9 @@ namespace {
     volatile unsigned long g_diagStartMillis = 0;
 
     // Per-pulse trace ring buffer
-    constexpr uint16_t g_pulseTraceSize = 4096;
-    volatile uint32_t g_pulseTraceMillis[g_pulseTraceSize] = {0};
-    volatile uint32_t g_pulseTraceHighMs[g_pulseTraceSize] = {0};
+    constexpr uint16_t g_pulseTraceSize = WATER_METER_PULSE_TRACE_SIZE;
+    volatile uint32_t g_pulseTraceMs[g_pulseTraceSize] = {0};
+    volatile uint16_t g_pulseTraceHighMs[g_pulseTraceSize] = {0};
     volatile uint16_t g_pulseTraceHead = 0;
     volatile uint16_t g_pulseTraceLen = 0;
 
@@ -284,8 +288,8 @@ public:
                     g_histAccepted[getHistBucket(stableHigh)]++;
 
                     const uint16_t idx = g_pulseTraceHead;
-                    g_pulseTraceMillis[idx] = (uint32_t)g_pendingPulseTime;
-                    g_pulseTraceHighMs[idx] = (uint32_t)stableHigh;
+                    g_pulseTraceMs[idx] = (uint32_t)(g_pendingPulseTime - g_diagStartMillis);
+                    g_pulseTraceHighMs[idx] = (stableHigh > 0xFFFFUL) ? 0xFFFF : (uint16_t)stableHigh;
                     g_pulseTraceHead = (uint16_t)((idx + 1) % g_pulseTraceSize);
                     if (g_pulseTraceLen < g_pulseTraceSize) {
                         g_pulseTraceLen++;
@@ -437,7 +441,7 @@ public:
 
     struct PulseTraceEntry {
         uint32_t ms;
-        uint32_t highMs;
+        uint16_t highMs;
     };
 
     size_t copyRecentPulseTrace(PulseTraceEntry* out, size_t maxEntries) const {
@@ -454,7 +458,7 @@ public:
         for (uint16_t i = 0; i < toCopy; i++) {
             const uint16_t pos = (uint16_t)((head + g_pulseTraceSize - toCopy + i) % g_pulseTraceSize);
             noInterrupts();
-            out[i].ms = g_pulseTraceMillis[pos];
+            out[i].ms = g_pulseTraceMs[pos];
             out[i].highMs = g_pulseTraceHighMs[pos];
             interrupts();
         }
