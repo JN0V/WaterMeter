@@ -24,7 +24,7 @@ In your `platformio.ini`:
 
 ```ini
 lib_deps =
-    jn0v/DomoticsCore@^1.3.3
+    jn0v/DomoticsCore@^1.6.0
 
 build_unflags =
     -std=gnu++11
@@ -93,7 +93,7 @@ To prevent interference and protect the ESP32, we use a MOSFET buffer:
 ## Requirements
 
 - **PlatformIO** (VSCode extension recommended)
-- **DomoticsCore v1.3.3+** (Automatically installed by PlatformIO)
+- **DomoticsCore v1.6.0+** (Automatically installed by PlatformIO)
 - **MQTT Broker** (Mosquitto, EMQX, etc.)
 
 ## License
