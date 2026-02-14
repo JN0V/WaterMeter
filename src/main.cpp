@@ -1,9 +1,9 @@
 /**
  * @file main.cpp
  * @brief ESP32 Water Meter Application
- * @version 1.0.4
+ * @version WATER_METER_VERSION (see WaterMeterConfig.h)
  *
- * Full-featured IoT water meter using DomoticsCore v1.3.2+:
+ * Full-featured IoT water meter using DomoticsCore:
  * - WiFi with AP fallback
  * - WebUI on port 80
  * - MQTT publishing (EventBus-based)
@@ -11,11 +11,6 @@
  * - Telnet console (port 23)
  * - OTA updates
  * - NTP time sync
- *
- * DomoticsCore v1.2.1+ features:
- * - EventBus-only communication (no direct callbacks)
- * - Improved discovery timing (works after WebUI config)
- * - Core::on<>() and Core::emit() helpers
  *
  * Hardware: ESP32 with magnetic pulse sensor on GPIO34
  */
@@ -156,6 +151,7 @@ void setup() {
     // Listen to MQTT events for better integration
     domotics->getCore().on<bool>("mqtt/connected", [](const bool&) {
         DLOG_I(LOG_APP, "🔗 MQTT connected via EventBus - WaterMeter ready for HA discovery");
+        initialStatePublished = false;  // Force re-publication on reconnect
     });
 
     domotics->getCore().on<bool>("mqtt/disconnected", [](const bool&) {
@@ -291,7 +287,7 @@ void loop() {
 
         // Publish all water meter values (cast double to float for publishState)
         haPtr->publishState("total_volume", (float)data.totalM3);
-        haPtr->publishState("total_liters", (float)data.pulseCount);  // 1 pulse = 1 liter
+        haPtr->publishState("total_liters", (float)data.totalLiters);
         haPtr->publishState("daily_volume", (float)data.dailyM3);
         haPtr->publishState("daily_liters", (float)data.dailyLiters);
         haPtr->publishState("yearly_volume", (float)data.yearlyM3);
@@ -310,7 +306,7 @@ void loop() {
 
         // Publish water meter data (cast double to float)
         haPtr->publishState("total_volume", (float)data.totalM3);
-        haPtr->publishState("total_liters", (float)data.pulseCount);
+        haPtr->publishState("total_liters", (float)data.totalLiters);
         haPtr->publishState("daily_volume", (float)data.dailyM3);
         haPtr->publishState("daily_liters", (float)data.dailyLiters);
         haPtr->publishState("yearly_volume", (float)data.yearlyM3);

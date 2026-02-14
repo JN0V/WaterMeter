@@ -44,14 +44,12 @@ using namespace DomoticsCore;
 #endif
 using namespace DomoticsCore::Components;
 
-#define LOG_WATER "WATER"
-#define LOG_SENSOR "SENSOR"
-
 // Water meter data for event bus
 struct WaterMeterData {
     uint64_t pulseCount;
     uint64_t dailyLiters;
     uint64_t yearlyLiters;
+    uint64_t totalLiters;
     double totalM3;
     double dailyM3;
     double yearlyM3;
@@ -364,6 +362,7 @@ public:
         data.pulseCount = g_pulseCount;
         data.dailyLiters = dailyLiters;
         data.yearlyLiters = yearlyLiters;
+        data.totalLiters = static_cast<uint64_t>(g_pulseCount * config.litersPerPulse);
         data.totalM3 = (g_pulseCount * config.litersPerPulse) / 1000.0;
         data.dailyM3 = dailyLiters / 1000.0;
         data.yearlyM3 = yearlyLiters / 1000.0;
@@ -498,6 +497,8 @@ public:
         // Update ISR globals
         g_pulseDebounceMs = config.pulseDebounceMs;
         g_pulseHighStableMs = config.pulseHighStableMs;
+        g_pulseConfirmLowMs = config.pulseConfirmLowMs;
+        g_bootInitDelayMs = config.bootInitDelayMs;
 
         // Update timers if intervals changed
         if (timersChanged) {
