@@ -4,7 +4,7 @@
 #include <Arduino.h>
 
 // Water Meter Version
-#define WATER_METER_VERSION "1.0.5"
+#define WATER_METER_VERSION "1.0.7"
 
 /**
  * @brief WaterMeter configuration structure

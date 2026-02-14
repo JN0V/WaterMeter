@@ -96,7 +96,7 @@ namespace {
     // Per-pulse trace ring buffer
     constexpr uint16_t g_pulseTraceSize = WATER_METER_PULSE_TRACE_SIZE;
     volatile uint32_t g_pulseTraceMs[g_pulseTraceSize] = {0};
-    volatile uint16_t g_pulseTraceHighMs[g_pulseTraceSize] = {0};
+    volatile uint32_t g_pulseTraceHighMs[g_pulseTraceSize] = {0};
     volatile uint16_t g_pulseTraceHead = 0;
     volatile uint16_t g_pulseTraceLen = 0;
 
@@ -289,7 +289,7 @@ public:
 
                     const uint16_t idx = g_pulseTraceHead;
                     g_pulseTraceMs[idx] = (uint32_t)(g_pendingPulseTime - g_diagStartMillis);
-                    g_pulseTraceHighMs[idx] = (stableHigh > 0xFFFFUL) ? 0xFFFF : (uint16_t)stableHigh;
+                    g_pulseTraceHighMs[idx] = (uint32_t)stableHigh;
                     g_pulseTraceHead = (uint16_t)((idx + 1) % g_pulseTraceSize);
                     if (g_pulseTraceLen < g_pulseTraceSize) {
                         g_pulseTraceLen++;
@@ -441,7 +441,7 @@ public:
 
     struct PulseTraceEntry {
         uint32_t ms;
-        uint16_t highMs;
+        uint32_t highMs;
     };
 
     size_t copyRecentPulseTrace(PulseTraceEntry* out, size_t maxEntries) const {

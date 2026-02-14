@@ -74,7 +74,7 @@ public:
                  .withField(WebUIField("total_m3", "Total Volume", WebUIFieldType::Display, "", "", true))
                  .withField(WebUIField("daily_liters", "Today", WebUIFieldType::Display, "", "", true))
                  .withField(WebUIField("yearly_liters", "This Year", WebUIFieldType::Display, "", "", true))
-                 .withRealTime(60000)  // Update every 60s (water consumption changes slowly)
+                 .withRealTime(300000)  // Update every 5 min (water consumption changes slowly)
                  .withAPI("/api/watermeter/dashboard");
         contexts.push_back(dashboard);
         
@@ -83,7 +83,7 @@ public:
         settings.withField(WebUIField("total_pulses", "Total Pulses", WebUIFieldType::Number, ""))
                 .withField(WebUIField("daily_liters", "Daily Liters", WebUIFieldType::Number, ""))
                 .withField(WebUIField("yearly_liters", "Yearly Liters", WebUIFieldType::Number, ""))
-                .withRealTime(60000)  // Sync input fields every 60s
+                .withRealTime(300000)  // Sync input fields every 5 min
                 .withAPI("/api/watermeter/settings");
         contexts.push_back(settings);
         
