@@ -107,21 +107,20 @@ public:
                 const String& value = valueIt->second;
                 
                 // Apply overrides immediately when fields change (Edit/Save pattern)
-                if (field == "total_pulses") {
-                    uint64_t newValue = strtoull(value.c_str(), nullptr, 10);
-                    waterMeter->overridePulseCount(newValue);
-                    return "{\"success\":true}";
-                }
-                
-                if (field == "daily_liters") {
-                    uint64_t newValue = strtoull(value.c_str(), nullptr, 10);
-                    waterMeter->overrideDailyLiters(newValue);
-                    return "{\"success\":true}";
-                }
-                
-                if (field == "yearly_liters") {
-                    uint64_t newValue = strtoull(value.c_str(), nullptr, 10);
-                    waterMeter->overrideYearlyLiters(newValue);
+                // Validate numeric input with endptr to reject invalid values
+                if (field == "total_pulses" || field == "daily_liters" || field == "yearly_liters") {
+                    char* endptr = nullptr;
+                    uint64_t newValue = strtoull(value.c_str(), &endptr, 10);
+                    if (endptr == value.c_str() || *endptr != '\0') {
+                        return "{\"success\":false,\"error\":\"invalid number\"}";
+                    }
+                    if (field == "total_pulses") {
+                        waterMeter->overridePulseCount(newValue);
+                    } else if (field == "daily_liters") {
+                        waterMeter->overrideDailyLiters(newValue);
+                    } else {
+                        waterMeter->overrideYearlyLiters(newValue);
+                    }
                     return "{\"success\":true}";
                 }
             }

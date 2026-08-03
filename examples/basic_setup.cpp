@@ -37,7 +37,7 @@
 using namespace DomoticsCore;
 
 // Global system instance
-System* system = nullptr;
+System* domotics = nullptr;
 WaterMeterComponent* waterMeter = nullptr;
 
 void setup() {
@@ -64,10 +64,10 @@ void setup() {
     config.mqttPort = 1883;
     
     // Create system
-    system = new System(config);
+    domotics = new System(config);
     
     // Register telnet command to view water data
-    system->registerCommand("water", [](const String& args) {
+    domotics->registerCommand("water", [](const String& args) {
         if (!waterMeter) return String("WaterMeter not initialized\n");
         
         WaterMeterData data = waterMeter->getData();
@@ -80,17 +80,17 @@ void setup() {
     });
     
     // Initialize system
-    if (!system->begin()) {
+    if (!domotics->begin()) {
         DLOG_E(LOG_APP, "System initialization failed!");
         while (1) {
-            system->loop(); // Keep LED error indicator
+            domotics->loop(); // Keep LED error indicator
             delay(100);
         }
     }
     
     // Add WaterMeter component
     waterMeter = new WaterMeterComponent();
-    system->getCore().addComponent(std::unique_ptr<WaterMeterComponent>(waterMeter));
+    domotics->getCore().addComponent(std::unique_ptr<WaterMeterComponent>(waterMeter));
     
     DLOG_I(LOG_APP, "Setup complete!");
     DLOG_I(LOG_APP, "Connect to AP or access WebUI at http://192.168.4.1");
@@ -105,5 +105,5 @@ void loop() {
     // - WaterMeter component loop
     // - Remote console
     // - OTA updates
-    system->loop();
+    domotics->loop();
 }

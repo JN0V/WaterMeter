@@ -168,6 +168,7 @@ void setup() {
 
         WaterMeterData data = waterMeter->getData();
         String output;
+        output.reserve(300);
         output += "=== Water Meter Status ===\n";
         output += "Total:   " + String(data.totalM3, 3) + " m³ (" + String(data.pulseCount) + " pulses)\n";
         output += "Daily:   " + String(data.dailyM3, 3) + " m³ (" + String(data.dailyLiters) + " L)\n";
@@ -199,6 +200,7 @@ void setup() {
         const char* bucketLabels[] = {"0-100", "100-200", "200-300", "300-500", "500-1000", ">1000"};
 
         String output;
+        output.reserve(800);
         output += "=== Pulse Rejection Diagnostics ===\n";
         output += "Config:\n";
         output += "  Debounce threshold: " + String(cfg.pulseDebounceMs) + " ms\n";
@@ -245,6 +247,7 @@ void setup() {
         size_t count = waterMeter->copyRecentPulseTrace(entries, (size_t)requested);
 
         String output;
+        output.reserve(32 * requested);
         output += "=== Pulse Trace (most recent) ===\n";
         output += "Format: index, millis, delta_ms, stableHigh_ms\n";
         if (count == 0) {
@@ -285,14 +288,15 @@ void loop() {
     if (!initialStatePublished && haPtr && haPtr->isReady() && waterMeter) {
         WaterMeterData data = waterMeter->getData();
 
-        // Publish all water meter values (cast double to float for publishState)
+        // Publish all water meter values
+        // Use String() for uint64_t counters to avoid float precision loss (>16M)
         haPtr->publishState("total_volume", (float)data.totalM3);
-        haPtr->publishState("total_liters", (float)data.totalLiters);
+        haPtr->publishState("total_liters", String(data.totalLiters));
         haPtr->publishState("daily_volume", (float)data.dailyM3);
-        haPtr->publishState("daily_liters", (float)data.dailyLiters);
+        haPtr->publishState("daily_liters", String(data.dailyLiters));
         haPtr->publishState("yearly_volume", (float)data.yearlyM3);
-        haPtr->publishState("yearly_liters", (float)data.yearlyLiters);
-        haPtr->publishState("pulse_count", (float)data.pulseCount);
+        haPtr->publishState("yearly_liters", String(data.yearlyLiters));
+        haPtr->publishState("pulse_count", String(data.pulseCount));
 
         initialStatePublished = true;
         DLOG_I(LOG_APP, "✓ Published initial water meter state to Home Assistant");
@@ -304,14 +308,15 @@ void loop() {
     if (mqttPublishTimer.isReady() && haPtr && haPtr->isMQTTConnected() && waterMeter) {
         WaterMeterData data = waterMeter->getData();
 
-        // Publish water meter data (cast double to float)
+        // Publish water meter data
+        // Use String() for uint64_t counters to avoid float precision loss (>16M)
         haPtr->publishState("total_volume", (float)data.totalM3);
-        haPtr->publishState("total_liters", (float)data.totalLiters);
+        haPtr->publishState("total_liters", String(data.totalLiters));
         haPtr->publishState("daily_volume", (float)data.dailyM3);
-        haPtr->publishState("daily_liters", (float)data.dailyLiters);
+        haPtr->publishState("daily_liters", String(data.dailyLiters));
         haPtr->publishState("yearly_volume", (float)data.yearlyM3);
-        haPtr->publishState("yearly_liters", (float)data.yearlyLiters);
-        haPtr->publishState("pulse_count", (float)data.pulseCount);
+        haPtr->publishState("yearly_liters", String(data.yearlyLiters));
+        haPtr->publishState("pulse_count", String(data.pulseCount));
 
         // System metrics
         haPtr->publishState("uptime", (float)(millis() / 1000));
