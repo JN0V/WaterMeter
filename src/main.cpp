@@ -16,6 +16,7 @@
  */
 
 #include <Arduino.h>
+#include <string.h>
 #include <DomoticsCore/System.h>
 #include <DomoticsCore/Logger.h>
 #include <DomoticsCore/Wifi.h>
@@ -110,26 +111,35 @@ void setup() {
         haPtr->addSensor("wifi_signal", "WiFi Signal", "dBm", "signal_strength", "mdi:wifi");
         haPtr->addSensor("uptime", "Uptime", "s", "", "mdi:clock-outline");
 
-        // Reset buttons
-        haPtr->addButton("reset_daily", "Reset Daily Counter", []() {
-            if (waterMeter) {
-                waterMeter->resetDaily();
-                DLOG_I(LOG_APP, "Daily counter reset from Home Assistant");
-            }
-        }, "mdi:refresh");
+        // Reset buttons. Since DomoticsCore 2.x the entity is declared here and
+        // the press arrives on the EventBus as ha/command, so the handlers live
+        // in one place below rather than next to each declaration.
+        haPtr->addButton("reset_daily", "Reset Daily Counter", "mdi:refresh");
+        haPtr->addButton("reset_yearly", "Reset Yearly Counter", "mdi:calendar-refresh");
+        haPtr->addButton("restart", "Restart Device", "mdi:restart");
 
-        haPtr->addButton("reset_yearly", "Reset Yearly Counter", []() {
-            if (waterMeter) {
-                waterMeter->resetYearly();
-                DLOG_I(LOG_APP, "Yearly counter reset from Home Assistant");
-            }
-        }, "mdi:calendar-refresh");
+        domotics->getCore().getEventBus().subscribe(
+            HAEvents::EVENT_COMMAND,
+            [](const void* payload) {
+                const auto* cmd = static_cast<const HAEvents::HACommandEvent*>(payload);
+                if (!cmd || strcmp(cmd->component, "button") != 0) return;
 
-        haPtr->addButton("restart", "Restart Device", []() {
-            DLOG_I(LOG_APP, "Restart requested from Home Assistant");
-            delay(1000);
-            ESP.restart();
-        }, "mdi:restart");
+                if (strcmp(cmd->entityId, "reset_daily") == 0) {
+                    if (waterMeter) {
+                        waterMeter->resetDaily();
+                        DLOG_I(LOG_APP, "Daily counter reset from Home Assistant");
+                    }
+                } else if (strcmp(cmd->entityId, "reset_yearly") == 0) {
+                    if (waterMeter) {
+                        waterMeter->resetYearly();
+                        DLOG_I(LOG_APP, "Yearly counter reset from Home Assistant");
+                    }
+                } else if (strcmp(cmd->entityId, "restart") == 0) {
+                    DLOG_I(LOG_APP, "Restart requested from Home Assistant");
+                    delay(1000);
+                    ESP.restart();
+                }
+            });
 
         DLOG_I(LOG_APP, "✓ Home Assistant entities created (%d entities)",
                haPtr->getStatistics().entityCount);
