@@ -1,3 +1,7 @@
+<!-- workline
+sources: [platformio.ini, include/WaterMeterConfig.h, src/main.cpp, docs/WIRING_GUIDE.md, docs/technical/PULSE_LOGIC.md]
+checked: 65aa694
+-->
 # WaterMeter v1.0.4
 
 ESP32-based water meter pulse counter with Home Assistant integration, powered by [DomoticsCore](https://github.com/JN0V/DomoticsCore).

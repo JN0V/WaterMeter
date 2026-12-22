@@ -1,3 +1,7 @@
+<!-- workline
+sources: [src/main.cpp, include/WaterMeterComponent.h, include/WaterMeterConfig.h, src/WaterMeterComponent.cpp]
+checked: b5e17bc
+-->
 # WaterMeter Architecture v0.5.0
 
 ## Overview
