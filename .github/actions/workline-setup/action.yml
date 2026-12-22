@@ -1,0 +1,9 @@
+name: workline setup
+description: PlatformIO, which builds the firmware (pio run -e esp32dev).
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - run: pip install platformio==6.2.0
+      shell: bash

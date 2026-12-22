@@ -1,3 +1,7 @@
+<!-- workline
+sources: [docs/WIRING_GUIDE.md, include/WaterMeterConfig.h, src/WaterMeterComponent.cpp]
+checked: b5e17bc
+-->
 # Water Meter Testing Guide
 
 ## Pre-Installation Testing

@@ -1,3 +1,7 @@
+<!-- workline
+sources: [docs/WIRING_GUIDE.md, docs/ARCHITECTURE.md, include/WaterMeterConfig.h, src/WaterMeterComponent.cpp, platformio.ini]
+checked: b5e17bc
+-->
 # WaterMeter Documentation
 
 ## Overview

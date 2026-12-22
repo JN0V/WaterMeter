@@ -1,3 +1,7 @@
+<!-- workline
+sources: [docs/WIRING_GUIDE.md, include/WaterMeterConfig.h]
+checked: b5e17bc
+-->
 # Breadboard Layout - Visual Overview
 
 ## Fundamental Concept: COMMON GND
