@@ -9,6 +9,7 @@
 #include <DomoticsCore/Core.h>
 #include <time.h>
 #include "WaterMeterComponent.h"
+#include "WaterMeterLogic.h"
 
 using namespace DomoticsCore;
 using namespace DomoticsCore::Components;
@@ -61,15 +62,8 @@ static volatile bool g_pendingPulse = false;
 static volatile unsigned long g_pendingPulseTime = 0;
 static volatile unsigned long g_pendingPulseHighMs = 0;
 
-// Helper to get bucket index from stableHighDiff
-static inline uint8_t getHistBucket(unsigned long ms) {
-    if (ms < 100) return 0;
-    if (ms < 200) return 1;
-    if (ms < 300) return 2;
-    if (ms < 500) return 3;
-    if (ms < 1000) return 4;
-    return 5;
-}
+// getHistBucket(): bucket index from stableHighDiff, in WaterMeterLogic.h
+// (pure logic, tested on a PC by `pio test -e native`).
 
 // ============================================================================
 // ISR — must be a global function for ESP32 IRAM placement
