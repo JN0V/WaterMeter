@@ -1,5 +1,5 @@
 name: workline setup
-description: PlatformIO, which builds the firmware (pio run -e esp32dev).
+description: PlatformIO, which builds the firmware (pio run -e esp32dev) and runs the host tests (pio test -e native, with the runner's g++).
 runs:
   using: composite
   steps:
