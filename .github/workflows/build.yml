@@ -5,7 +5,7 @@ on:
   pull_request:
   push:
     branches: [master]
-  # A library or platform release can break the build with no change here.
+  # A library release can break the build with no change here.
   schedule: [{cron: "23 4 * * 1"}]
   workflow_dispatch:
 
