@@ -1,0 +1,32 @@
+# Builds the firmware and runs the tests of the pure logic.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  # A library release can break the build with no change here.
+  schedule: [{cron: "23 4 * * 1"}]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio
+      - name: Tests of the pure logic
+        run: pio test -e native
+      - name: Firmware
+        run: pio run -e esp32dev
