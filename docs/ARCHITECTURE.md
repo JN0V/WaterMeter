@@ -8,16 +8,17 @@ judged-in-parts: b8ca479
 
 ## Overview
 
-ESP32-based IoT water meter using **DomoticsCore v1.0** framework with clean component architecture and proper ISR handling.
+ESP32-based IoT water meter using **DomoticsCore** framework with clean component architecture and proper ISR handling.
 
 ## Project Structure
 
 ```
 WaterMeter/
 ├── src/
-│   └── main.cpp              # Application entry point (344 lines)
+│   ├── main.cpp              # Application entry point
+│   └── WaterMeterComponent.cpp # Core water meter logic and ISR
 ├── include/
-│   ├── WaterMeterComponent.h # Core water meter logic (122 lines)
+│   ├── WaterMeterComponent.h # Component declaration
 │   └── WaterMeterConfig.h    # Hardware configuration
 ├── platformio.ini            # Build configuration
 └── README.md                 # User documentation
@@ -33,8 +34,6 @@ WaterMeter/
 - Register `WaterMeterComponent`
 - Register console commands (`water`, `reset_daily`, `reset_yearly`)
 
-**Size**: 344 lines
-
 ### WaterMeterComponent - Business Logic
 **Purpose**: Encapsulates all water meter functionality
 
@@ -43,13 +42,13 @@ WaterMeter/
 - Pulse counting with software debouncing
 - Daily/yearly consumption tracking
 - Non-blocking LED feedback (3 timers: LED 50ms, save 30s, publish 5s)
-- Storage persistence (NVS via blob storage for uint64_t)
+- Storage persistence (NVS, native uint64_t)
 - Event bus data publishing
 - Time-based auto-resets (NTP-based: midnight daily, Jan 1st yearly)
 
 **Core Access Pattern** (v1.1.0+):
 ```cpp
-// v1.1.0+ Optional Dependencies + Lifecycle Callback
+// v1.1.0+ Optional Dependencies
 class WaterMeterComponent : public IComponent {
     std::vector<Dependency> getDependencies() const override {
         return {
@@ -59,8 +58,8 @@ class WaterMeterComponent : public IComponent {
     }
     
     ComponentStatus begin() override {
-        // Internal initialization only (GPIO, state)
-        pinMode(PULSE_INPUT_PIN, INPUT);
+        // GPIO, interrupt, then stored counters
+        pinMode(config.pulseInputPin, INPUT);
         attachInterrupt(digitalPinToInterrupt(config.pulseInputPin), waterMeterPulseISR, CHANGE);
         loadFromStorage();
         return ComponentStatus::Success;
@@ -71,11 +70,7 @@ class WaterMeterComponent : public IComponent {
 
 ✨ **v1.1.0+ Enhancements:**
 - **Optional Dependencies**: Declare Storage/NTP with `required=false` flag
-- **Lifecycle Callback**: `afterAllComponentsReady()` called after all components init
-- **Clean Separation**: `begin()` = GPIO, `afterAllComponentsReady()` = dependencies
 - **Lazy Core Injection** (v1.0.2): Components can be added before or after `begin()`
-
-**Size**: 265 lines with full documentation (25 lines saved vs v1.0.0!)
 
 ## ISR Implementation - Critical Pattern
 
@@ -94,17 +89,16 @@ class Component {
 ISR and volatile variables **must be global** (outside class):
 
 ```cpp
-// CORRECT: Global ISR pattern
-namespace {
-    volatile uint64_t g_pulseCount = 0;
-    volatile bool g_newPulse = false;
-}
+// CORRECT: Global ISR pattern (simplified)
+static volatile uint64_t g_pulseCount = 0;
+static volatile bool g_pendingPulse = false;
+static volatile unsigned long g_lastPulseTime = 0;
 
 void IRAM_ATTR waterMeterPulseISR() {
     unsigned long now = millis();
-    if (now - g_lastPulseTime > DEBOUNCE_MS) {
-        g_pulseCount++;
-        g_newPulse = true;
+    if (digitalRead(g_pulsePin) == LOW && now - g_lastPulseTime > g_pulseDebounceMs) {
+        g_pendingPulse = true;  // Only record; loop() counts
+        g_lastPulseTime = now;
     }
 }
 
@@ -175,15 +169,15 @@ if (digitalRead(LED) == HIGH && ledTimer.isReady()) {
 - Other components can run
 - Network/MQTT/WebUI not blocked
 
-## DomoticsCore v1.0 API
+## DomoticsCore API
 
 ### Component Lifecycle
 ```cpp
 class WaterMeterComponent : public IComponent {
     ComponentStatus begin() override {
         // Initialize hardware
-        // Load from storage
         // Attach interrupts
+        // Load from storage
         return ComponentStatus::Success;
     }
     
@@ -301,9 +295,8 @@ pio run -t clean
 
 1. **WebUI Schema** - Configuration interface for calibration (liters_per_pulse, debounce)
 2. **MQTT Topics** - Custom topic configuration via WebUI
-3. **HA Discovery** - Enhanced sensor metadata (device_class, state_class)
-4. **Historical Data** - Daily/monthly consumption charts
-5. **Flow Rate Detection** - Real-time flow calculation
+3. **Historical Data** - Daily/monthly consumption charts
+4. **Flow Rate Detection** - Real-time flow calculation
 
 ## Key Learnings
 
@@ -315,6 +308,6 @@ pio run -t clean
 
 ## References
 
-- [DomoticsCore v1.0](https://github.com/JN0V/DomoticsCore)
+- [DomoticsCore](https://github.com/JN0V/DomoticsCore)
 - [ESP32 Technical Reference](https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf)
 - [PlatformIO Documentation](https://docs.platformio.org/)
