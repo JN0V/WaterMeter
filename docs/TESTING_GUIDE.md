@@ -103,7 +103,7 @@ ESP32 3.3V ──[ 10kΩ ]───┬──────────── GPIO3
    [WATER] Initializing water meter...
    [WATER] GPIO: PULSE=34 (with transistor buffer), LED=32
    [WATER] Initial GPIO state: LOW (magnet UNDER sensor)  ← or HIGH if no magnet
-   [WATER] Interrupt attached to GPIO 34 (FALLING edge)
+   [WATER] Interrupt attached to GPIO 34 (CHANGE mode for stability check)
    [WATER] ⏳ Pulse detection disabled for 3000 ms (boot protection)
    [WATER] Water meter ready: 0 pulses (0.000 m³)
    ```
@@ -185,7 +185,7 @@ ESP32 3.3V ──[ 10kΩ ]───┬──────────── GPIO3
 - Disconnect GPIO34 from circuit
 - If counter stops → wiring issue
 - Add 100nF capacitor for filtering
-- Increase `PULSE_DEBOUNCE_MS` to 1000ms in config
+- Increase `pulseDebounceMs` to 1000ms in config
 
 ### Problem: Main box registers false pulses
 
@@ -205,8 +205,7 @@ ESP32 3.3V ──[ 10kΩ ]───┬──────────── GPIO3
 - Sensor 3.5V → ESP32 reads LOW
 - Sensor 0.2V → ESP32 reads HIGH
 
-Code expects this inversion. If readings are correct but detection wrong:
-- Change `FALLING` to `RISING` in line 145 of `WaterMeterComponent.h`
+Code expects this inversion.
 
 ### Problem: Pulses counted during boot
 
@@ -215,7 +214,7 @@ Code expects this inversion. If readings are correct but detection wrong:
 2. Noise during power-up
 
 **Solution:**
-- Increase `BOOT_INIT_DELAY_MS` from 3000 to 5000 in `WaterMeterConfig.h`
+- Increase `bootInitDelayMs` from 3000 to 5000 in `WaterMeterConfig.h`
 - Add larger capacitor (220nF or 470nF) between GPIO34 and GND
 
 ## Success Checklist
