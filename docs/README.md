@@ -1,6 +1,7 @@
 <!-- workline
 sources: [docs/WIRING_GUIDE.md, docs/ARCHITECTURE.md, include/WaterMeterConfig.h, src/WaterMeterComponent.cpp, platformio.ini]
 checked: b5e17bc
+judged-in-parts: b8ca479
 -->
 # WaterMeter Documentation
 
@@ -64,7 +65,7 @@ ESP32-based water meter pulse counter with Home Assistant integration using Domo
 ```cpp
 // In ISR (must use manual millis() check - no C++ objects allowed)
 if (!g_initializationComplete) {
-    if (currentTime - g_bootTime < BOOT_INIT_DELAY_MS) {
+    if (currentTime - g_bootTime < g_bootInitDelayMs) {
         return;  // Ignore pulse
     }
     g_initializationComplete = true;
@@ -76,9 +77,9 @@ if (!g_initializationComplete) {
 ### Signal Flow
 
 1. **Water flows** → Magnetic rotor turns
-2. **Magnet approaches** → Sensor 3.5V→0.2V → MOSFET ON → GPIO34 LOW (ignored)
-3. **Magnet under sensor** → Sensor stays 0.2V → GPIO34 stays LOW
-4. **Magnet leaves** → Sensor 0.2V→3.5V → MOSFET OFF → GPIO34 HIGH (**FALLING edge = COUNT**)
+2. **Magnet approaches** → Sensor 3.5V→0.2V → MOSFET OFF → GPIO34 HIGH (ignored)
+3. **Magnet under sensor** → Sensor stays 0.2V → GPIO34 stays HIGH
+4. **Magnet leaves** → Sensor 0.2V→3.5V → MOSFET ON → GPIO34 LOW (**FALLING edge = COUNT**)
 
 ### Why FALLING Edge?
 
@@ -93,11 +94,11 @@ FALLING edge on GPIO34 = sensor rising from LOW to HIGH = liter complete ✓
 Edit `include/WaterMeterConfig.h`:
 
 ```cpp
-#define PULSE_INPUT_PIN 34          // Pulse input via MOSFET
-#define STATUS_LED_PIN 32           // Status LED
-#define LITERS_PER_PULSE 1.0        // Calibration
-#define PULSE_DEBOUNCE_MS 500       // Debounce time
-#define BOOT_INIT_DELAY_MS 3000     // Boot protection delay
+uint8_t pulseInputPin = 34;        // Pulse input via MOSFET
+uint8_t statusLedPin = 32;         // Status LED
+float litersPerPulse = 1.0;        // Calibration
+uint32_t pulseDebounceMs = 500;    // Debounce time
+uint32_t bootInitDelayMs = 3000;   // Boot protection delay
 ```
 
 ## Home Assistant Integration
@@ -143,7 +144,7 @@ See [TESTING_GUIDE.md](TESTING_GUIDE.md#troubleshooting) for detailed diagnostic
 - **No pulses:** Check MOSFET G-D-S pinout
 - **Continuous pulses:** DRAIN/SOURCE swapped
 - **Main box affected:** Missing 10kΩ gate pull-down
-- **False boot counts:** Increase `BOOT_INIT_DELAY_MS` to 5000
+- **False boot counts:** Increase `bootInitDelayMs` to 5000
 
 ## Code Quality Standards
 

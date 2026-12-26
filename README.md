@@ -1,8 +1,9 @@
 <!-- workline
 sources: [platformio.ini, include/WaterMeterConfig.h, src/main.cpp, docs/WIRING_GUIDE.md, docs/technical/PULSE_LOGIC.md]
 checked: 65aa694
+judged-in-parts: b8ca479
 -->
-# WaterMeter v1.0.4
+# WaterMeter v1.1.0
 
 ESP32-based water meter pulse counter with Home Assistant integration, powered by [DomoticsCore](https://github.com/JN0V/DomoticsCore).
 
@@ -28,7 +29,7 @@ In your `platformio.ini`:
 
 ```ini
 lib_deps =
-    jn0v/DomoticsCore@^1.6.0
+    jn0v/DomoticsCore@^2.1.1
 
 build_unflags =
     -std=gnu++11
@@ -97,7 +98,7 @@ To prevent interference and protect the ESP32, we use a MOSFET buffer:
 ## Requirements
 
 - **PlatformIO** (VSCode extension recommended)
-- **DomoticsCore v1.6.0+** (Automatically installed by PlatformIO)
+- **DomoticsCore v2.1.1+** (Automatically installed by PlatformIO)
 - **MQTT Broker** (Mosquitto, EMQX, etc.)
 
 ## License
