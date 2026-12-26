@@ -290,13 +290,13 @@ pio run -t clean
 4. **Event Bus** - ✅ Data publishing for MQTT/HA
 5. **Console Commands** - ✅ water, reset_daily, reset_yearly
 6. **Core Access** - ✅ Automatic injection via getCore() (v1.0.1+)
+7. **Flow Rate** - ✅ `Water Flow` sensor in L/min, from the last two pulses (`computeFlowLitersPerMinute()` in `WaterMeterLogic.h`)
 
 ## Future Enhancements
 
 1. **WebUI Schema** - Configuration interface for calibration (liters_per_pulse, debounce)
 2. **MQTT Topics** - Custom topic configuration via WebUI
 3. **Historical Data** - Daily/monthly consumption charts
-4. **Flow Rate Detection** - Real-time flow calculation
 
 ## Key Learnings
 

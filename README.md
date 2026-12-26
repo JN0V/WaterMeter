@@ -76,7 +76,7 @@ To prevent interference and protect the ESP32, we use a MOSFET buffer:
    - Configure WiFi and MQTT settings.
 4. **Home Assistant:**
    - Enable MQTT integration in HA.
-   - The device will auto-discover 12 entities.
+   - The device will auto-discover 13 entities.
    - Add `total_liters` or `total_volume` to your **Energy Dashboard** (Water section).
 
 ## Documentation
