@@ -29,7 +29,7 @@ ESP32-based water meter pulse counter with Home Assistant integration using Domo
 - Pulse counting with hardware debounce (500ms)
 - Boot protection (3s initialization delay)
 - NVS storage (auto-save every 30s)
-- Home Assistant auto-discovery (12 entities)
+- Home Assistant auto-discovery (13 entities)
 - WebUI configuration
 - Telnet console (port 23)
 - OTA updates
@@ -103,9 +103,9 @@ uint32_t bootInitDelayMs = 3000;   // Boot protection delay
 
 ## Home Assistant Integration
 
-### Auto-Discovery Entities (12 total)
+### Auto-Discovery Entities (13 total)
 
-**Sensors (7):**
+**Sensors (8):**
 - Total Water Volume (m³)
 - Total Liters (L)
 - Daily Consumption (m³)
@@ -113,6 +113,7 @@ uint32_t bootInitDelayMs = 3000;   // Boot protection delay
 - Yearly Consumption (m³)
 - Yearly Liters (L)
 - Total Pulses
+- Water Flow (L/min): 0 once no pulse came for 10 minutes
 
 **System Sensors (2):**
 - WiFi Signal (dBm)
@@ -131,7 +132,7 @@ Published states: `homeassistant/sensor/watermeter-esp32_<entity>/state`
 
 Via telnet (port 23) or serial:
 
-- `water` - Show current consumption
+- `water` - Show current consumption and flow (L/min)
 - `reset_daily` - Reset daily counter to 0
 - `reset_yearly` - Reset yearly counter to 0
 - `help` - Show all available commands

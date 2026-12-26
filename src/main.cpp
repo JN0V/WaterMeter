@@ -107,6 +107,9 @@ void setup() {
 
         haPtr->addSensor("pulse_count", "Total Pulses", "", "", "mdi:counter", "total_increasing");
 
+        // Current flow, from the last two pulses: a tap left open or a leak shows within the minute
+        haPtr->addSensor("flow_rate", "Water Flow", "L/min", "volume_flow_rate", "mdi:waves", "measurement");
+
         // System sensors
         haPtr->addSensor("wifi_signal", "WiFi Signal", "dBm", "signal_strength", "mdi:wifi");
         haPtr->addSensor("uptime", "Uptime", "s", "", "mdi:clock-outline");
@@ -183,6 +186,7 @@ void setup() {
         output += "Total:   " + String(data.totalM3, 3) + " m³ (" + String(data.pulseCount) + " pulses)\n";
         output += "Daily:   " + String(data.dailyM3, 3) + " m³ (" + String(data.dailyLiters) + " L)\n";
         output += "Yearly:  " + String(data.yearlyM3, 3) + " m³ (" + String(data.yearlyLiters) + " L)\n";
+        output += "Flow:    " + String(data.flowLitersPerMinute, 1) + " L/min\n";
         output += "\nCommands: water, water_diag, reset_daily, reset_yearly\n";
         return output;
     });
@@ -286,6 +290,20 @@ void setup() {
 
 // Non-blocking timer for MQTT publishing
 Utils::NonBlockingDelay mqttPublishTimer(60000);  // 60 seconds (water consumption changes slowly)
+// Flow between two full publishes: every 10 seconds, only when its figure
+// rounded to 0.1 L/min differs from the last one published.
+Utils::NonBlockingDelay flowPublishTimer(10000);
+static long lastPublishedFlowTenths = -1;  // -1: none published yet
+
+// The flow rounded to 0.1 L/min, in tenths.
+static long flowTenths(float litersPerMinute) {
+    return lroundf(litersPerMinute * 10.0f);
+}
+
+static void publishFlow(float litersPerMinute) {
+    haPtr->publishState("flow_rate", String(litersPerMinute, 1));
+    lastPublishedFlowTenths = flowTenths(litersPerMinute);
+}
 
 void loop() {
     // DomoticsCore System handles everything
@@ -307,6 +325,7 @@ void loop() {
         haPtr->publishState("yearly_volume", (float)data.yearlyM3);
         haPtr->publishState("yearly_liters", String(data.yearlyLiters));
         haPtr->publishState("pulse_count", String(data.pulseCount));
+        publishFlow(data.flowLitersPerMinute);
 
         initialStatePublished = true;
         DLOG_I(LOG_APP, "✓ Published initial water meter state to Home Assistant");
@@ -327,6 +346,7 @@ void loop() {
         haPtr->publishState("yearly_volume", (float)data.yearlyM3);
         haPtr->publishState("yearly_liters", String(data.yearlyLiters));
         haPtr->publishState("pulse_count", String(data.pulseCount));
+        publishFlow(data.flowLitersPerMinute);
 
         // System metrics
         haPtr->publishState("uptime", (float)(millis() / 1000));
@@ -338,7 +358,13 @@ void loop() {
             haPtr->publishState("wifi_signal", (float)rssi);
         }
 
-        DLOG_D(LOG_APP, "📡 Published to HA: Total=%.3f m³, Daily=%.3f m³, Yearly=%.3f m³",
-               data.totalM3, data.dailyM3, data.yearlyM3);
+        DLOG_D(LOG_APP, "📡 Published to HA: Total=%.3f m³, Daily=%.3f m³, Yearly=%.3f m³, Flow=%.1f L/min",
+               data.totalM3, data.dailyM3, data.yearlyM3, data.flowLitersPerMinute);
+    } else if (flowPublishTimer.isReady() && haPtr && haPtr->isMQTTConnected() && waterMeter) {
+        // Between two full publishes: the flow alone, when its figure changed
+        const float flow = waterMeter->getData().flowLitersPerMinute;
+        if (flowTenths(flow) != lastPublishedFlowTenths) {
+            publishFlow(flow);
+        }
     }
 }

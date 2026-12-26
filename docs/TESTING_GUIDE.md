@@ -150,7 +150,7 @@ ESP32 3.3V ──[ 10kΩ ]───┬──────────── GPIO3
 2. **Configure MQTT** broker in WebUI
 3. **Check Home Assistant:**
    - Device "WaterMeter-ESP32" appears
-   - 12 entities visible (7 sensors, 2 system, 3 buttons)
+   - 13 entities visible (8 sensors, 2 system, 3 buttons)
    - Values match serial console
 4. **Test buttons:**
    - Reset Daily → Counter resets
@@ -230,7 +230,7 @@ Before declaring installation complete:
 - [ ] Reboot with magnet under sensor = no false count
 - [ ] WebUI accessible and functional
 - [ ] MQTT publishing to Home Assistant (if configured)
-- [ ] All 12 entities visible in Home Assistant
+- [ ] All 13 entities visible in Home Assistant
 - [ ] Serial console commands working
 - [ ] LED flashes on each valid pulse
 
