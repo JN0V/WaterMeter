@@ -1,8 +1,10 @@
 <!-- workline
 sources: [src/main.cpp, include/WaterMeterComponent.h, include/WaterMeterConfig.h, src/WaterMeterComponent.cpp]
 checked: b5e17bc
+judged: b8ca479
+judged-in-parts: b8ca479
 -->
-# WaterMeter Architecture v0.5.0
+# WaterMeter Architecture v1.1.0
 
 ## Overview
 
@@ -13,9 +15,9 @@ ESP32-based IoT water meter using **DomoticsCore v1.0** framework with clean com
 ```
 WaterMeter/
 ├── src/
-│   └── main.cpp              # Application entry point (92 lines)
+│   └── main.cpp              # Application entry point (344 lines)
 ├── include/
-│   ├── WaterMeterComponent.h # Core water meter logic (228 lines)
+│   ├── WaterMeterComponent.h # Core water meter logic (122 lines)
 │   └── WaterMeterConfig.h    # Hardware configuration
 ├── platformio.ini            # Build configuration
 └── README.md                 # User documentation
@@ -31,14 +33,14 @@ WaterMeter/
 - Register `WaterMeterComponent`
 - Register console commands (`water`, `reset_daily`, `reset_yearly`)
 
-**Size**: 92 lines (70% documentation)
+**Size**: 344 lines
 
 ### WaterMeterComponent - Business Logic
 **Purpose**: Encapsulates all water meter functionality
 
 **Responsibilities**:
 - GPIO initialization and interrupt management
-- Pulse counting with hardware debouncing
+- Pulse counting with software debouncing
 - Daily/yearly consumption tracking
 - Non-blocking LED feedback (3 timers: LED 50ms, save 30s, publish 5s)
 - Storage persistence (NVS via blob storage for uint64_t)
@@ -59,14 +61,11 @@ class WaterMeterComponent : public IComponent {
     ComponentStatus begin() override {
         // Internal initialization only (GPIO, state)
         pinMode(PULSE_INPUT_PIN, INPUT);
-        attachInterrupt(pin, waterMeterPulseISR, FALLING);
+        attachInterrupt(digitalPinToInterrupt(config.pulseInputPin), waterMeterPulseISR, CHANGE);
+        loadFromStorage();
         return ComponentStatus::Success;
     }
     
-    void afterAllComponentsReady() override {
-        // All components (including built-ins) guaranteed ready here
-        loadFromStorage();  // Safe access to Storage
-    }
 };
 ```
 
@@ -111,7 +110,7 @@ void IRAM_ATTR waterMeterPulseISR() {
 
 class WaterMeterComponent {
     void loop() {
-        if (g_newPulse) { /* handle */ }
+        if (g_pendingPulse) { /* confirm, then g_pulseCount++ */ }
     }
 };
 ```
@@ -119,7 +118,7 @@ class WaterMeterComponent {
 **Why?**
 - ESP32 toolchain limitation with C++ class static members in IRAM
 - Global functions work because linker can place them correctly
-- Anonymous namespace keeps variables file-scoped
+- `static` linkage keeps variables file-scoped
 
 **Failed Attempts**:
 - `DRAM_ATTR` / `IRAM_ATTR` attributes ❌
@@ -131,11 +130,11 @@ class WaterMeterComponent {
 ```
 Hardware Sensor (3.5V pulse)
     ↓
-GPIO34 Interrupt (FALLING edge)
+GPIO34 Interrupt (CHANGE, both edges)
     ↓
-waterMeterPulseISR() → g_pulseCount++ [IRAM]
+waterMeterPulseISR() → records pending pulse [IRAM]
     ↓
-WaterMeterComponent::loop() [main]
+WaterMeterComponent::loop() [main] → confirms pulse, g_pulseCount++
     ↓
 ├─→ Update daily/yearly counters
 ├─→ LED feedback (non-blocking timer)
@@ -248,10 +247,10 @@ void saveToStorage() {
 
 ### Hardware (WaterMeterConfig.h)
 ```cpp
-#define PULSE_INPUT_PIN      34    // Interrupt capable
-#define STATUS_LED_PIN       25    // Visual feedback
-#define LITERS_PER_PULSE     1     // Sensor calibration
-#define PULSE_DEBOUNCE_MS    500   // Software debounce
+uint8_t pulseInputPin = 34;        // Interrupt capable
+uint8_t statusLedPin = 32;         // Visual feedback
+float litersPerPulse = 1.0;        // Sensor calibration
+uint32_t pulseDebounceMs = 500;    // Software debounce
 ```
 
 ### Software (main.cpp)
