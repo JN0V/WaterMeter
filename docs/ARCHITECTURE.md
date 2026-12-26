@@ -1,6 +1,7 @@
 <!-- workline
 sources: [src/main.cpp, include/WaterMeterComponent.h, include/WaterMeterConfig.h, src/WaterMeterComponent.cpp]
 checked: b5e17bc
+weighed: c9bc3471f90d
 -->
 # WaterMeter Architecture v0.5.0
 
