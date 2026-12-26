@@ -449,9 +449,11 @@ void WaterMeterComponent::loadFromStorage() {
     g_pulseCount = storage->getULong64("pulse_count", 0);
     dailyLiters = storage->getULong64("daily_liters", 0);
     yearlyLiters = storage->getULong64("yearly_liters", 0);
+    lastYear = storage->getInt("counter_year", -1);
+    lastDay = storage->getInt("counter_day", -1);
 
-    DLOG_I(LOG_WATER, "Loaded from storage: %llu pulses, %lluL daily, %lluL yearly",
-           g_pulseCount, dailyLiters, yearlyLiters);
+    DLOG_I(LOG_WATER, "Loaded from storage: %llu pulses, %lluL daily, %lluL yearly (counted for year %d day %d)",
+           g_pulseCount, dailyLiters, yearlyLiters, lastYear, lastDay);
 }
 
 void WaterMeterComponent::saveToStorage() {
@@ -464,6 +466,8 @@ void WaterMeterComponent::saveToStorage() {
     storage->putULong64("pulse_count", g_pulseCount);
     storage->putULong64("daily_liters", dailyLiters);
     storage->putULong64("yearly_liters", yearlyLiters);
+    storage->putInt("counter_year", lastYear);
+    storage->putInt("counter_day", lastDay);
 
     DLOG_D(LOG_WATER, "Saved: %llu pulses, %lluL daily, %lluL yearly",
            g_pulseCount, dailyLiters, yearlyLiters);
@@ -481,20 +485,39 @@ void WaterMeterComponent::checkTimeBasedResets() {
         return;
     }
 
-    int currentDay = timeinfo.tm_yday;
-    int currentYear = timeinfo.tm_year;
+    const int currentDay = timeinfo.tm_yday;
+    const int currentYear = timeinfo.tm_year + 1900;
 
-    if (lastDay != -1 && currentDay != lastDay) {
-        DLOG_I(LOG_WATER, "Daily reset triggered (day %d -> %d)", lastDay, currentDay);
-        resetDaily();
+    // decideCounterResets() in WaterMeterLogic.h (tested on a PC): a clock
+    // not set yet (before 2020) resets nothing and records nothing.
+    const CounterResets r = decideCounterResets(lastYear, lastDay, currentYear, currentDay);
+    if (!r.record) {
+        return;
     }
+
+    const int savedYear = lastYear;
+    const int savedDay = lastDay;
+    lastYear = currentYear;
     lastDay = currentDay;
 
-    if (lastYear != -1 && currentYear != lastYear) {
-        DLOG_I(LOG_WATER, "Yearly reset triggered (year %d -> %d)", lastYear + 1900, currentYear + 1900);
-        resetYearly();
+    if (r.daily) {
+        DLOG_I(LOG_WATER, "Daily reset triggered (year %d day %d -> year %d day %d)",
+               savedYear, savedDay, currentYear, currentDay);
+        dailyLiters = 0;
+        DLOG_I(LOG_WATER, "Daily counter reset");
     }
-    lastYear = currentYear;
+    if (r.yearly) {
+        DLOG_I(LOG_WATER, "Yearly reset triggered (year %d -> %d)", savedYear, currentYear);
+        yearlyLiters = 0;
+        DLOG_I(LOG_WATER, "Yearly counter reset");
+    }
+    if (!r.daily && !r.yearly) {
+        DLOG_I(LOG_WATER, "Counters dated year %d day %d", currentYear, currentDay);
+    }
+
+    // Save the counters with their new date at once, so a cut right after
+    // does not bring back the old date.
+    saveToStorage();
 }
 
 void WaterMeterComponent::publishData() {
