@@ -20,3 +20,51 @@ static inline uint8_t getHistBucket(unsigned long ms) {
     if (ms < 1000) return 4;
     return 5;
 }
+
+// A clock whose year is before this is not set yet: this firmware did not
+// exist before 2020, so an earlier year can only be a clock that restarted
+// at 1970 and has not been synced by NTP.
+static const int COUNTER_CLOCK_MIN_YEAR = 2020;
+
+// Which counters restart, and whether the clock's date is to be recorded
+// as the date the counters are counted for.
+struct CounterResets {
+    bool daily;   // the daily counter restarts at 0
+    bool yearly;  // the yearly counter restarts at 0
+    bool record;  // the clock's date becomes the counters' date
+};
+
+/**
+ * Decide which counters restart.
+ *
+ * @param savedYear  full year the counters were counted for (2026), or -1
+ *                   when no date was saved
+ * @param savedDay   day of that year, from 0 (as tm_yday), or -1
+ * @param clockYear  the clock's full year (tm_year + 1900)
+ * @param clockDay   the clock's day of the year, from 0 (tm_yday)
+ *
+ * A clock before COUNTER_CLOCK_MIN_YEAR is not set: nothing restarts and
+ * nothing is recorded. With no saved date, nothing restarts and the clock's
+ * date is recorded. Otherwise a change of year restarts both counters, a
+ * change of day the daily one only, and a change records the new date.
+ */
+static inline CounterResets decideCounterResets(int savedYear, int savedDay,
+                                                int clockYear, int clockDay) {
+    CounterResets r = {false, false, false};
+    if (clockYear < COUNTER_CLOCK_MIN_YEAR) {
+        return r;
+    }
+    if (savedYear < 0 || savedDay < 0) {
+        r.record = true;
+        return r;
+    }
+    if (clockYear != savedYear) {
+        r.daily = true;
+        r.yearly = true;
+        r.record = true;
+    } else if (clockDay != savedDay) {
+        r.daily = true;
+        r.record = true;
+    }
+    return r;
+}
