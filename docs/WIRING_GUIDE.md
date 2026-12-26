@@ -1,3 +1,6 @@
+<!-- workline
+reader: 02c3bcda88a5
+-->
 # Water Meter Wiring Guide - ESP32 Isolation Solution
 
 ## Problem Description
@@ -151,6 +154,11 @@ Breadboard GND rail (BLACK)
 **All these GND are the same electrical point = 0V reference**
 
 ### How It Works
+
+```
+Sensor HIGH (3.5V) ─► GATE high ─► MOSFET ON  ─► GPIO34 to GND  ─► ESP32 reads LOW
+Sensor LOW (0.2V)  ─► GATE low  ─► MOSFET OFF ─► pull-up to 3.3V ─► ESP32 reads HIGH
+```
 
 1. **When sensor is HIGH (3.5V - no magnet):**
    - MOSFET GATE at 3.5V → MOSFET ON (logic-level compatible)
