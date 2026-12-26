@@ -63,11 +63,9 @@ static volatile unsigned long g_pendingPulseTime = 0;
 static volatile unsigned long g_pendingPulseHighMs = 0;
 
 // Flow: times of the last two confirmed pulses, and how many were confirmed
-// since boot (held at 2: computeFlowLitersPerMinute() only asks "two yet?").
-// uint32_t, as the flow function subtracts them, across millis()' wrap.
-static uint32_t g_flowPulsesSinceBoot = 0;
-static uint32_t g_flowPreviousPulseMs = 0;
-static uint32_t g_flowLastPulseMs = 0;
+// (held at 2), forgotten once the last is more than 10 minutes old
+// (FlowPulses in WaterMeterLogic.h).
+static FlowPulses g_flow = {0, 0, 0};
 
 // getHistBucket(): bucket index from stableHighDiff, in WaterMeterLogic.h
 // (pure logic, tested on a PC by `pio test -e native`).
@@ -211,6 +209,10 @@ void WaterMeterComponent::loop() {
         g_initJustCompleted = false;
     }
 
+    // Forget the flow's pulses once stopped, before millis() can come back
+    // to the last one's time (every 49.7 days) and make it read as new.
+    flowForgetIfStopped(g_flow, (uint32_t)millis());
+
     // Confirm candidate pulse (filters glitches)
     if (g_pendingPulse) {
         const unsigned long now = millis();
@@ -221,11 +223,7 @@ void WaterMeterComponent::loop() {
                 g_pulseCount++;
                 g_newPulseDetected = true;
 
-                g_flowPreviousPulseMs = g_flowLastPulseMs;
-                g_flowLastPulseMs = (uint32_t)g_pendingPulseTime;
-                if (g_flowPulsesSinceBoot < 2) {
-                    g_flowPulsesSinceBoot++;
-                }
+                flowPulseCounted(g_flow, (uint32_t)g_pendingPulseTime);
 
                 g_histAccepted[getHistBucket(stableHigh)]++;
 
@@ -310,9 +308,7 @@ WaterMeterData WaterMeterComponent::getData() const {
     data.totalM3 = (g_pulseCount * config.litersPerPulse) / 1000.0;
     data.dailyM3 = dailyLiters / 1000.0;
     data.yearlyM3 = yearlyLiters / 1000.0;
-    data.flowLitersPerMinute = computeFlowLitersPerMinute(
-        config.litersPerPulse, g_flowPulsesSinceBoot,
-        g_flowPreviousPulseMs, g_flowLastPulseMs, (uint32_t)millis());
+    data.flowLitersPerMinute = flowOf(g_flow, config.litersPerPulse, (uint32_t)millis());
     return data;
 }
 
