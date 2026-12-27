@@ -2,6 +2,14 @@
 
 All notable changes to the WaterMeter project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- A `Water Flow` sensor in L/min (`flow_rate`), from the last two pulses, and its line in the `water` command; 0 once no pulse came for 10 minutes (#26).
+
+### Fixed
+- Daily and yearly counters are no longer wiped after a power cut: they reset only when the date changes from the one saved beside them (`counter_year` / `counter_day`), never on a clock not yet set by NTP (#22).
+
 ## [1.0.4] - 2025-12-12
 
 ### Fixed

@@ -10,6 +10,7 @@
  * - Boot initialization delay (no counting for 3 seconds after power-on)
  * - Hardware debounce + software debounce (configurable)
  * - Daily/Yearly consumption tracking
+ * - Flow in litres per minute, from the last two pulses
  * - Auto-save to NVS storage every 30s
  * - Event bus data publishing every 5s
  * - LED visual feedback (non-blocking)
@@ -50,6 +51,7 @@ struct WaterMeterData {
     double totalM3;
     double dailyM3;
     double yearlyM3;
+    float flowLitersPerMinute;  // current flow, L/min (0 when stopped)
 };
 
 class WaterMeterComponent : public IComponent {
@@ -107,6 +109,9 @@ private:
     // Runtime state data (not configuration)
     uint64_t dailyLiters = 0;
     uint64_t yearlyLiters = 0;
+    // Date the daily/yearly counters are counted for, saved beside them
+    // (keys counter_year / counter_day): full year and day of the year
+    // from 0 (tm_yday); -1 while no set clock has given it.
     int lastDay = -1;
     int lastYear = -1;
 
