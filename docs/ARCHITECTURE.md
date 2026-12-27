@@ -3,6 +3,7 @@ sources: [src/main.cpp, include/WaterMeterComponent.h, include/WaterMeterConfig.
 checked: b5e17bc
 judged: b8ca479
 judged-in-parts: b8ca479
+weighed: 420c82078609
 -->
 # WaterMeter Architecture v1.1.0
 
