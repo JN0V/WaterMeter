@@ -1,8 +1,8 @@
 <!-- workline
 sources: [src/main.cpp, include/WaterMeterComponent.h, include/WaterMeterConfig.h, src/WaterMeterComponent.cpp]
 checked: b5e17bc
-judged: b8ca479
-judged-in-parts: b8ca479
+judged: 533f4cb
+judged-in-parts: 533f4cb
 -->
 # WaterMeter Architecture v1.1.0
 
@@ -32,7 +32,7 @@ WaterMeter/
 **Responsibilities**:
 - Initialize DomoticsCore with `System::fullStack()`
 - Register `WaterMeterComponent`
-- Register console commands (`water`, `reset_daily`, `reset_yearly`)
+- Register console commands (`water`, `reset_daily`, `reset_yearly`, `water_diag`, `water_trace`, `water_diag_reset`)
 
 ### WaterMeterComponent - Business Logic
 **Purpose**: Encapsulates all water meter functionality
