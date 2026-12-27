@@ -1,6 +1,7 @@
 <!-- workline
 sources: [docs/WIRING_GUIDE.md, include/WaterMeterConfig.h]
 checked: b8ca479
+weighed: f91c2297b6a3
 -->
 # Breadboard Layout - Visual Overview
 
