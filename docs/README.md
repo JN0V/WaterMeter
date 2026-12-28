@@ -26,7 +26,7 @@ ESP32-based water meter pulse counter with Home Assistant integration using Domo
 
 ## Features
 
-- Pulse counting with hardware debounce (500ms)
+- Pulse counting with firmware debounce (500ms)
 - Boot protection (3s initialization delay)
 - NVS storage (auto-save every 30s)
 - Home Assistant auto-discovery (13 entities)
@@ -182,17 +182,11 @@ void loop() {
 
 **Exception:** ISR context requires manual `millis()` checks (C++ object constraint).
 
-## Memory Usage
-
-Current build (DomoticsCore v1.1.4):
-- **RAM:** 14.8% (48,408 bytes)
-- **Flash:** 73.0% (1,435,553 bytes)
-
 ## Version
 
-Current: **1.0.0** (boot protection update)
+Current: **1.1.0** (`WATER_METER_VERSION` in `include/WaterMeterConfig.h`)
 
-DomoticsCore: **v1.2.1** (EventBus architecture)
+DomoticsCore: **2.1.1** or newer (`jn0v/DomoticsCore@^2.1.1` in `platformio.ini`)
 
 ## License
 
