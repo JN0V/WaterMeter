@@ -100,16 +100,15 @@ ESP32 3.3V ──[ 10kΩ ]───┬──────────── GPIO3
 3. **Power ON ESP32** (connect USB or power supply)
 4. **Watch serial console:**
    ```
-   [WATER] Initializing water meter...
-   [WATER] GPIO: PULSE=34 (with transistor buffer), LED=32
+   [WATER] Initializing water meter (pin=34, led=32, L/pulse=1.0)...
    [WATER] Initial GPIO state: LOW (magnet UNDER sensor)  ← or HIGH if no magnet
    [WATER] Interrupt attached to GPIO 34 (CHANGE mode for stability check)
-   [WATER] ⏳ Pulse detection disabled for 3000 ms (boot protection)
-   [WATER] Water meter ready: 0 pulses (0.000 m³)
+   [WATER] Pulse detection disabled for 3000 ms (boot protection)
+   [WATER] Water meter ready: 0 pulses (0.000 m3)
    ```
 
 5. **Wait 3 seconds** - verify no false pulses counted
-6. **Expected after 3s:** `[SENSOR] ✓ Pulse detection enabled after 3000 ms`
+6. **Expected after 3s:** no line yet. `[SENSOR] Pulse detection enabled after N ms (boot protection complete)` comes with the first signal change after the 3 s (N is the time since boot, 3000 or more): with no water running, it does not come
 
 ### 3. Functional Testing
 

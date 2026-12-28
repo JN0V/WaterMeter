@@ -30,7 +30,7 @@ WaterMeter/
 **Purpose**: Minimal setup, delegates to DomoticsCore System
 
 **Responsibilities**:
-- Initialize DomoticsCore with `System::fullStack()`
+- Initialize DomoticsCore with `SystemConfig::fullStack()`
 - Register `WaterMeterComponent`
 - Register console commands (`water`, `reset_daily`, `reset_yearly`, `water_diag`, `water_trace`, `water_diag_reset`)
 
@@ -263,6 +263,9 @@ Via Telnet (port 23):
 > water              # Show current status
 > reset_daily        # Reset daily counter
 > reset_yearly       # Reset yearly counter
+> water_diag         # Pulse diagnostics: accepted/rejected counts, histogram
+> water_trace [N]    # Last N pulses' timings (default 50, at most 200)
+> water_diag_reset   # Reset diagnostic counters, histograms and pulse trace
 > help               # List all commands (DomoticsCore)
 ```
 
@@ -288,7 +291,7 @@ pio run -t clean
 2. **NTP Integration** - ✅ Auto-resets at midnight (daily) and Jan 1st (yearly)
 3. **Non-blocking Timers** - ✅ LED, save, publish timers
 4. **Event Bus** - ✅ Data publishing for MQTT/HA
-5. **Console Commands** - ✅ water, reset_daily, reset_yearly
+5. **Console Commands** - ✅ water, reset_daily, reset_yearly, water_diag, water_trace, water_diag_reset
 6. **Core Access** - ✅ Automatic injection via getCore() (v1.0.1+)
 7. **Flow Rate** - ✅ `Water Flow` sensor in L/min, from the last two pulses (`computeFlowLitersPerMinute()` in `WaterMeterLogic.h`)
 
