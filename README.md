@@ -1,7 +1,7 @@
 <!-- workline
 sources: [platformio.ini, include/WaterMeterConfig.h, src/main.cpp, docs/WIRING_GUIDE.md, docs/technical/PULSE_LOGIC.md]
 checked: 65aa694
-judged-in-parts: b8ca479
+judged-in-parts: 533f4cb
 -->
 # WaterMeter v1.1.0
 

@@ -1,7 +1,7 @@
 <!-- workline
 sources: [docs/WIRING_GUIDE.md, include/WaterMeterConfig.h, src/WaterMeterComponent.cpp]
 checked: b5e17bc
-judged-in-parts: b8ca479
+judged-in-parts: 533f4cb
 -->
 # Water Meter Testing Guide
 
