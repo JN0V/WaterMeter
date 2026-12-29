@@ -6,7 +6,7 @@ routing:
   events:
     pre-push: [committer, documentalist]
     merge-request: [committer, documentalist, reviewer]
-    issue: [product-owner, tester, developer]
+    issue: [product-owner, reviewer, tester, developer]
     # Gardening reads the docs, then the backlog (new issues read against the
     # code), then the specs the product owner wrote.
     schedule: [documentalist, product-owner, reviewer]
