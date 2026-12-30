@@ -6,7 +6,13 @@ routing:
   events:
     pre-push: [committer, documentalist]
     merge-request: [committer, documentalist, reviewer]
-    issue: [product-owner, tester, developer]
+    issue: [product-owner, reviewer, tester, developer]
+    # Gardening reads the docs, then the backlog (new issues read against the
+    # code), then the specs the product owner wrote.
+    schedule: [documentalist, product-owner, reviewer]
+  # Gardening on Sunday only, by its cron: no backlog run in between (an
+  # Urgent issue waits for Sunday), no second docs run from the loop.
+  timed: {backlog: off, docs: off}
 # Each role's autonomy unless it sets its own: cautious, normal or enterprising; the merge keeps merge: {autonomy: …}. https://github.com/JN0V/workline/blob/v1.0.0-rc.5/docs/autonomy.md#what-each-level-changes
 autonomy: normal
 roles:
